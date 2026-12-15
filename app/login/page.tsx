@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 
-export default function LoginPage({ onLoginSuccess }: { onLoginSuccess: () => void }) {
+export function LoginPage({ onLoginSuccess }: { onLoginSuccess: () => void }) {
   const [form, setForm] = useState({ username: '', password: '', role: 'FrontDesk' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
