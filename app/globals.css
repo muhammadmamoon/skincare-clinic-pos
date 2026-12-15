@@ -1,0 +1,21 @@
+@import "tailwindcss";
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-container, .print-container * {
+    visibility: visible;
+  }
+  .print-container {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 58mm; /* Configurable standard roll sizes: 58mm or 80mm */
+    font-size: 12px;
+    line-height: 1.2;
+    font-family: 'Courier New', Courier, monospace;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
