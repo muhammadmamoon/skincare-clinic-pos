@@ -11,12 +11,19 @@ export default function LoginPage({ onLoginSuccess }: { onLoginSuccess: () => vo
     setError('');
     setLoading(true);
     
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form)
-    });
-    const data = await res.json();
+    let data: any;
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form)
+      });
+      data = await res.json();
+    } catch {
+      setLoading(false);
+      setError('Server se jawab nahi aaya. Thori der baad dobara try karein.');
+      return;
+    }
     setLoading(false);
     
     if (data.success) {
