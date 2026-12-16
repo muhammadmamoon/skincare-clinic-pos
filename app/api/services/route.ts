@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import { query } from '../../lib/db';
 
+// The services table has no `status` column (see databaseSQLQuery), so every service is listed.
 export async function GET() {
-  const services = await query('SELECT * FROM services WHERE status = "Active" ORDER BY name ASC');
+  const services = await query('SELECT * FROM services ORDER BY name ASC');
   return NextResponse.json(services);
 }
 
@@ -13,7 +14,7 @@ export async function POST(req: Request) {
 }
 
 export async function PUT(req: Request) {
-  const { id, name, price, status } = await req.json();
-  await query('UPDATE services SET name = ?, price = ?, status = ? WHERE id = ?', [name, price, status, id]);
+  const { id, name, price } = await req.json();
+  await query('UPDATE services SET name = ?, price = ? WHERE id = ?', [name, price, id]);
   return NextResponse.json({ success: true });
 }
