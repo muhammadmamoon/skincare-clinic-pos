@@ -11,7 +11,7 @@ const [expenseList, setExpenseList] = useState<any[]>([]);
 const [salaryList, setSalaryList] = useState<any[]>([]);
 
   // Form States
-  const [staffForm, setStaffForm] = useState({ name: '', designation: '', base_salary: '' });
+  const [staffForm, setStaffForm] = useState({ name: '', designation: '', phone: '', base_salary: '' });
   const [expenseForm, setExpenseForm] = useState({ title: '', category: 'Utilities', amount: '' });
   const [salaryForm, setSalaryForm] = useState({ staff_id: '', amount: '', salary_month: 'June 2026' });
   const [attendanceSheet, setAttendanceSheet] = useState<{ [key: number]: string }>({});
@@ -37,8 +37,10 @@ const [salaryList, setSalaryList] = useState<any[]>([]);
   // Handlers
   const handleAddStaff = async (e: React.FormEvent) => {
     e.preventDefault();
-    await fetch('/api/management/staff', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(staffForm) });
-    setStaffForm({ name: '', designation: '', base_salary: '' });
+    const res = await fetch('/api/management/staff', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(staffForm) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) { alert(data.error || 'Staff save nahi hua.'); return; }
+    setStaffForm({ name: '', designation: '', phone: '', base_salary: '' });
     reloadAllData();
   };
 
@@ -53,14 +55,18 @@ const [salaryList, setSalaryList] = useState<any[]>([]);
 
   const handleLogExpense = async (e: React.FormEvent) => {
     e.preventDefault();
-    await fetch('/api/management/expenses', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'expense', ...expenseForm }) });
+    const res = await fetch('/api/management/expenses', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'expense', ...expenseForm }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) { alert(data.error || 'Expense save nahi hua.'); return; }
     setExpenseForm({ title: '', category: 'Utilities', amount: '' });
     reloadAllData();
   };
 
   const handlePaySalary = async (e: React.FormEvent) => {
     e.preventDefault();
-    await fetch('/api/management/expenses', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'salary', ...salaryForm }) });
+    const res = await fetch('/api/management/expenses', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'salary', ...salaryForm }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) { alert(data.error || 'Salary save nahi hui.'); return; }
     setSalaryForm({ staff_id: '', amount: '', salary_month: 'June 2026' });
     reloadAllData();
   };
@@ -90,6 +96,7 @@ const [salaryList, setSalaryList] = useState<any[]>([]);
             <form onSubmit={handleAddStaff} className="space-y-4 mt-4">
               <div><label className="block text-xs font-bold text-slate-500 mb-1">Full Name</label><input type="text" required value={staffForm.name} onChange={e=>setStaffForm({...staffForm, name: e.target.value})} placeholder="e.g., Dr. Sara" className="w-full border px-3 py-2 rounded-xl text-sm" /></div>
               <div><label className="block text-xs font-bold text-slate-500 mb-1">Designation</label><input type="text" required value={staffForm.designation} onChange={e=>setStaffForm({...staffForm, designation: e.target.value})} placeholder="e.g., Dermatologist" className="w-full border px-3 py-2 rounded-xl text-sm" /></div>
+              <div><label className="block text-xs font-bold text-slate-500 mb-1">Phone Number</label><input type="text" required value={staffForm.phone} onChange={e=>setStaffForm({...staffForm, phone: e.target.value})} placeholder="e.g., 03001234567" className="w-full border px-3 py-2 rounded-xl text-sm" /></div>
               <div><label className="block text-xs font-bold text-slate-500 mb-1">Base Salary ($)</label><input type="number" required value={staffForm.base_salary} onChange={e=>setStaffForm({...staffForm, base_salary: e.target.value})} className="w-full border px-3 py-2 rounded-xl text-sm" /></div>
               <button type="submit" className="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs">Register Staff</button>
             </form>
