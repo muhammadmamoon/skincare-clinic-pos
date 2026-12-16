@@ -3,8 +3,10 @@ import { useState, useEffect } from 'react';
 
 export default function ReportsHubModule() {
   const [reportType, setReportType] = useState('sales');
-  const [startDate, setStartDate] = useState('2026-06-01');
-  const [endDate, setEndDate] = useState('2026-06-30');
+  // Dates client par set hote hain (current month ka pehla din se aaj tak), taake default range hamesha current rahe
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const datesReady = startDate !== '' && endDate !== '';
   const [threshold, setThreshold] = useState(5);
   const [reportData, setReportData] = useState<any[]>([]); // TypeScript Array safe template
   const [loading, setLoading] = useState(false);
@@ -24,9 +26,16 @@ export default function ReportsHubModule() {
     }
   };
 
-  useEffect(() => { 
-    compileReportData(); 
-  }, [reportType, threshold]);
+  useEffect(() => {
+    const now = new Date();
+    const fmt = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    setStartDate(fmt(new Date(now.getFullYear(), now.getMonth(), 1)));
+    setEndDate(fmt(now));
+  }, []);
+
+  useEffect(() => {
+    if (datesReady) compileReportData();
+  }, [reportType, threshold, datesReady]);
 
   // Dynamic Column Total Calculator
   const sumField = (key: string) => reportData.reduce((acc, row) => acc + (Number(row[key]) || 0), 0);
