@@ -38,7 +38,7 @@ export default function ThermalInvoice({ activeToken, products, services, totalB
           
           {/* A. Services Mapping List with Strict Fallbacks */}
           {services.map((s, idx) => {
-            const svcPrice = Number(s.selling_price || s.price || 0);
+            const svcPrice = (Number(s.selling_price) || Number(s.price) || 0);
             return (
               <tr key={`s-${idx}`}>
                 <td className="py-1 max-w-[110px] truncate">{s.name} (Svc)</td>
@@ -50,7 +50,7 @@ export default function ThermalInvoice({ activeToken, products, services, totalB
           
           {/* B. Products Mapping List with Strict Fallbacks */}
           {products.map((p, idx) => {
-            const prodPrice = Number(p.selling_price || p.price || 0);
+            const prodPrice = (Number(p.selling_price) || Number(p.price) || 0);
             return (
               <tr key={`p-${idx}`}>
                 <td className="py-1 max-w-[110px] truncate">{p.name}</td>

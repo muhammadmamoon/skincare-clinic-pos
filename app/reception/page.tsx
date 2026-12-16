@@ -155,7 +155,7 @@ export default function ReceptionModule() {
                       />
                       <span className="font-semibold text-slate-700">{s.name}</span>
                     </div>
-                    <span className="font-bold text-emerald-600">${Number(s.selling_price || s.price || 0).toFixed(2)}</span>
+                    <span className="font-bold text-emerald-600">${(Number(s.selling_price) || Number(s.price) || 0).toFixed(2)}</span>
                   </label>
                 ))}
               </div>

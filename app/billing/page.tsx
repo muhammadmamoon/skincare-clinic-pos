@@ -89,8 +89,8 @@ export default function CheckoutModule() {
   };
 
   // Safe variables calculations
-  const servicesTotal = selectedServices.reduce((acc, s) => acc + Number(s.selling_price || s.price || 0), 0);
-  const productsTotal = cartProducts.reduce((acc, p) => acc + (Number(p.selling_price || p.price || 0) * p.quantity), 0);
+  const servicesTotal = selectedServices.reduce((acc, s) => acc + (Number(s.selling_price) || Number(s.price) || 0), 0);
+  const productsTotal = cartProducts.reduce((acc, p) => acc + ((Number(p.selling_price) || Number(p.price) || 0) * p.quantity), 0);
   const subtotal = servicesTotal + productsTotal;
   const finalTotal = Math.max(0, subtotal - discount);
 
@@ -196,7 +196,7 @@ export default function CheckoutModule() {
                   <span className="font-semibold text-slate-700">{s.name}</span>
                 </div>
                 <span className="font-bold text-emerald-600">
-                  ${Number(s.selling_price || s.price || 0).toFixed(2)}
+                  ${(Number(s.selling_price) || Number(s.price) || 0).toFixed(2)}
                 </span>
               </label>
             ))}
@@ -216,7 +216,7 @@ export default function CheckoutModule() {
             >
               <option value="">-- Pick Skin Product to Cart --</option>
               {products.filter((p: any) => p.stock > 0).map((p: any) => (
-                <option key={p.id} value={p.id}>{p.name} (${Number(p.selling_price || p.price || 0).toFixed(2)})</option>
+                <option key={p.id} value={p.id}>{p.name} (${(Number(p.selling_price) || Number(p.price) || 0).toFixed(2)})</option>
               ))}
             </select>
           </div>
@@ -226,7 +226,7 @@ export default function CheckoutModule() {
               <div className="text-center py-16 text-xs font-medium text-slate-400 italic">Cart khali hai. Dropdown se skin care items select karein.</div>
             ) : (
               cartProducts.map((cp, i) => {
-                const currentPrice = Number(cp.selling_price || cp.price || 0);
+                const currentPrice = (Number(cp.selling_price) || Number(cp.price) || 0);
                 return (
                   <div key={i} className="py-2.5 flex justify-between items-center text-xs first:pt-0 last:pb-0">
                     <div className="space-y-0.5">

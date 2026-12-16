@@ -10,12 +10,12 @@ export async function POST(req: Request) {
 
     // 1. Safe calculation loops using fallback properties
     products.forEach((p: any) => { 
-      const pPrice = Number(p.selling_price || p.price || 0);
+      const pPrice = (Number(p.selling_price) || Number(p.price) || 0);
       total_products_amount += pPrice * (p.quantity || 1); 
     });
 
     services.forEach((s: any) => { 
-      const sPrice = Number(s.selling_price || s.price || 0);
+      const sPrice = (Number(s.selling_price) || Number(s.price) || 0);
       total_services_amount += sPrice; 
     });
     
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
 
     // 3. Save Product Items & Update Stock count
     for (const prod of products) {
-      const prodPrice = Number(prod.selling_price || prod.price || 0);
+      const prodPrice = (Number(prod.selling_price) || Number(prod.price) || 0);
       await query(
         'INSERT INTO sales_items (sale_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)', 
         [saleId, prod.id, prod.quantity, prodPrice]
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
 
     // 4. Save Rendered Services
     for (const serv of services) {
-      const servPrice = Number(serv.selling_price || serv.price || 0);
+      const servPrice = (Number(serv.selling_price) || Number(serv.price) || 0);
       await query(
         'INSERT INTO sales_services (sale_id, service_id, price_charged) VALUES (?, ?, ?)', 
         [saleId, serv.id, servPrice]
