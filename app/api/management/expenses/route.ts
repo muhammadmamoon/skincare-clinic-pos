@@ -5,7 +5,7 @@ export async function GET() {
   const expenses = await query('SELECT * FROM expenses ORDER BY date DESC');
   const salaries = await query(
     `SELECT sal.*, s.name FROM salaries sal 
-     JOIN staff s ON sal.staff_id = s.id ORDER BY sal.payment_date DESC`
+     JOIN staff s ON sal.staff_id = s.id ORDER BY sal.date_paid DESC`
   );
   return NextResponse.json({ expenses, salaries });
 }

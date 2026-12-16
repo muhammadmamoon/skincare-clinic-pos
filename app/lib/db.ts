@@ -14,3 +14,8 @@ export async function query(sql: string, values?: any[]) {
   const [rows] = await pool.execute(sql, values);
   return rows;
 }
+
+// Transaction ke liye ek hi connection chahiye (beginTransaction / commit / rollback)
+export async function getConnection() {
+  return pool.getConnection();
+}
