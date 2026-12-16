@@ -36,3 +36,26 @@ export async function PUT(req: Request) {
   await query('UPDATE services SET name = ?, price = ?, selling_price = ? WHERE id = ?', [v.name, v.amount, v.amount, id]);
   return NextResponse.json({ success: true });
 }
+
+// Service delete: agar service kisi token ya invoice mein use hui hai to delete nahi hogi
+// (warna sales history ki lines cascade ho kar mit jati).
+export async function DELETE(req: Request) {
+  const { searchParams } = new URL(req.url);
+  const id = parseInt(searchParams.get('id') || '');
+  if (isNaN(id)) return NextResponse.json({ success: false, error: 'Service id zaroori hai.' }, { status: 400 });
+
+  const used: any = await query(
+    `SELECT (SELECT COUNT(*) FROM sales_services WHERE service_id = ?) AS sales_count,
+            (SELECT COUNT(*) FROM queue_services WHERE service_id = ?) AS queue_count`,
+    [id, id]
+  );
+  if (Number(used[0].sales_count) > 0 || Number(used[0].queue_count) > 0) {
+    return NextResponse.json(
+      { success: false, error: 'Is service ki history (invoice ya token) mojood hai, is liye delete nahi ho sakti.' },
+      { status: 409 }
+    );
+  }
+
+  await query('DELETE FROM services WHERE id = ?', [id]);
+  return NextResponse.json({ success: true });
+}

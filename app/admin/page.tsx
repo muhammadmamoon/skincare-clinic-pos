@@ -88,14 +88,9 @@ export default function AdminModule() {
 
   const handleDeleteService = async (id: number) => {
     if (confirm('Kya aap waqai is service ko delete karna chahte hain?')) {
-      // Direct delete query call via window params search strings
-      await fetch(`/api/products?id=${id}`, { method: 'DELETE' }); // standard fallback routing
-      // Note: Ideal strategy is setting status to Inactive via PUT if sales history exists
-      await fetch(`/api/services`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, status: 'Inactive', name: 'Deleted', price: 0 })
-      });
+      const res = await fetch(`/api/services?id=${id}`, { method: 'DELETE' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) { alert(data.error || 'Service delete nahi hui.'); return; }
       refreshData();
     }
   };

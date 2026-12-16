@@ -10,10 +10,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const pathname = usePathname();
 
   useEffect(() => {
-    // 1. Automatic database backup check trigger
-    fetch('/api/init', { method: 'POST' }).catch((err) => console.error('Auto Backup Failed', err));
-
-    // 2. Client-side state security check
+    // Client-side state security check
     const session = localStorage.getItem('user');
     if (session) {
       const parsedUser = JSON.parse(session);

@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
+    "seed:demo": "node scripts/seed-demo.mjs",
     "lint": "eslint"
   },
   "dependencies": {

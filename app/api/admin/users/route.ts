@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { query } from '../../../lib/db';
+import { DEMO_MODE, demoBlocked } from '../../../lib/demo';
 
 // Users ki list dekhna
 export async function GET() {
@@ -9,6 +10,7 @@ export async function GET() {
 
 // Naya User create karna
 export async function POST(req: Request) {
+  if (DEMO_MODE) return demoBlocked();
   const { username, password, role } = await req.json();
   try {
     await query('INSERT INTO users (username, password, role) VALUES (?, ?, ?)', [username, password, role]);
@@ -26,6 +28,7 @@ export async function PUT(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  if (DEMO_MODE) return demoBlocked();
   const { searchParams } = new URL(req.url);
   const id = searchParams.get('id');
   
