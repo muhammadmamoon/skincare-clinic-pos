@@ -10,6 +10,9 @@ export default function AdminModule() {
   // Forms State (Add Mode)
   const [productForm, setProductForm] = useState({ name: '', buying_price: '', selling_price: '', stock: '', description: '' });
   const [serviceForm, setServiceForm] = useState({ name: '', price: '' });
+  const [savingService, setSavingService] = useState(false);
+  const [savingProduct, setSavingProduct] = useState(false);
+  const [formError, setFormError] = useState('');
   const [userForm, setUserForm] = useState({ username: '', password: '', role: 'FrontDesk' });
   const [passwordForm, setPasswordForm] = useState({ newPassword: '' });
   
@@ -49,21 +52,32 @@ export default function AdminModule() {
   // ==========================================
   const handleServiceSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (savingService) return;
+    setFormError('');
     const isEditing = editingServiceId !== null;
     const url = '/api/services';
     const method = isEditing ? 'PUT' : 'POST';
     const bodyData = isEditing ? { id: editingServiceId, ...serviceForm, status: 'Active' } : serviceForm;
 
-    const res = await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(bodyData)
-    });
-
-    if (res.ok) {
-      setServiceForm({ name: '', price: '' });
-      setEditingServiceId(null);
-      refreshData();
+    setSavingService(true);
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bodyData)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setServiceForm({ name: '', price: '' });
+        setEditingServiceId(null);
+        refreshData();
+      } else {
+        setFormError(data.error || 'Service save nahi ho saki.');
+      }
+    } catch {
+      setFormError('Server se rabta nahi ho saka.');
+    } finally {
+      setSavingService(false);
     }
   };
 
@@ -91,21 +105,32 @@ export default function AdminModule() {
   // ==========================================
   const handleProductSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (savingProduct) return;
+    setFormError('');
     const isEditing = editingProductId !== null;
     const url = '/api/products';
     const method = isEditing ? 'PUT' : 'POST';
     const bodyData = isEditing ? { id: editingProductId, ...productForm } : productForm;
 
-    const res = await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(bodyData)
-    });
-
-    if (res.ok) {
-      setProductForm({ name: '', buying_price: '', selling_price: '', stock: '', description: '' });
-      setEditingProductId(null);
-      refreshData();
+    setSavingProduct(true);
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bodyData)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setProductForm({ name: '', buying_price: '', selling_price: '', stock: '', description: '' });
+        setEditingProductId(null);
+        refreshData();
+      } else {
+        setFormError(data.error || 'Product save nahi ho saka.');
+      }
+    } catch {
+      setFormError('Server se rabta nahi ho saka.');
+    } finally {
+      setSavingProduct(false);
     }
   };
 
@@ -202,8 +227,9 @@ const startEditProduct = (product: any) => {
                 <label className="block text-xs font-bold text-slate-500 mb-1 uppercase">Price Rate ($)</label>
                 <input type="number" required value={serviceForm.price} onChange={e => setServiceForm({...serviceForm, price: e.target.value})} placeholder="e.g., 120" className="w-full border px-3 py-2.5 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none" />
               </div>
-              <button type="submit" className="w-full bg-slate-900 text-white font-semibold py-2.5 rounded-xl text-sm hover:bg-slate-800 transition">
-                {editingServiceId ? 'Update Service' : 'Save Service'}
+              {formError && <p className="text-xs text-rose-600 font-bold mb-2">{formError}</p>}
+              <button type="submit" disabled={savingService} className="w-full bg-slate-900 text-white font-semibold py-2.5 rounded-xl text-sm hover:bg-slate-800 transition disabled:opacity-60 disabled:cursor-not-allowed">
+                {savingService ? 'Saving...' : editingServiceId ? 'Update Service' : 'Save Service'}
               </button>
               {editingServiceId && (
                 <button type="button" onClick={() => { setEditingServiceId(null); setServiceForm({name:'', price:''}); }} className="w-full bg-slate-100 text-slate-600 font-semibold py-2 rounded-xl text-xs hover:bg-slate-200 transition">Cancel Edit</button>
@@ -282,8 +308,9 @@ const startEditProduct = (product: any) => {
           <textarea value={productForm.description} onChange={e => setProductForm({...productForm, description: e.target.value})} placeholder="Product configuration parameters..." className="w-full border px-3 py-2 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/20 outline-none h-16 resize-none"/>
         </div>
 
-        <button type="submit" className="w-full bg-slate-900 text-white font-semibold py-2.5 rounded-xl text-sm hover:bg-slate-800 transition">
-          {editingProductId ? 'Update Inventory Ledger' : 'Log Asset Stock'}
+        {formError && <p className="text-xs text-rose-600 font-bold mb-2">{formError}</p>}
+        <button type="submit" disabled={savingProduct} className="w-full bg-slate-900 text-white font-semibold py-2.5 rounded-xl text-sm hover:bg-slate-800 transition disabled:opacity-60 disabled:cursor-not-allowed">
+          {savingProduct ? 'Saving...' : editingProductId ? 'Update Inventory Ledger' : 'Log Asset Stock'}
         </button>
         {editingProductId && (
           <button type="button" onClick={() => { setEditingProductId(null); setProductForm({name:'', buying_price:'', selling_price:'', stock:'', description:''}); }} className="w-full bg-slate-100 text-slate-600 font-semibold py-2 rounded-xl text-xs hover:bg-slate-200 transition">Cancel Edit</button>
